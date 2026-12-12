@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Rosso Corsa — Lago di Como</title>
+<style>
+@font-face{font-family:Race;src:url($RACE)}
+@font-face{font-family:Barlow;src:url($BARLOW)}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+:root{color-scheme:dark;--red:#ff392d;--white:#fffaf0;--art:url($COVER);--pad:5.4vw;--edge:clamp(18px,5.3vh,62px)}
+body{background:#071019;color:var(--white);margin:0;font:16px Barlow,Arial,sans-serif;overflow:hidden}
+button{cursor:pointer;display:flex;justify-content:center;align-items:center;gap:.7em;border:0;background:none;color:inherit;font:inherit;padding:0;transition:background .18s,transform .18s,color .18s}
+button:hover{color:white;transform:translateY(-2px)}
+button:active{transform:scale(.98)}button:focus-visible{outline:2px solid white;outline-offset:4px}
+svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.full{position:absolute;inset:0;width:100%;height:100%}
+#cover{background:linear-gradient(90deg,#040b12 0%,#040b12c9 13%,#040b1240 40%,transparent 65%),linear-gradient(0deg,#030910bf,transparent 29%),var(--art) center center/cover no-repeat}
+#rain,.vignette{pointer-events:none}.vignette{background:radial-gradient(ellipse at 50% 44%,transparent 54%,#00040a55)}
+.top{position:absolute;right:var(--pad);top:var(--edge);display:flex;gap:12px;z-index:8}
+.icon{width:45px;height:45px;border-radius:50%;background:#08121b70;border:1px solid #ffffff59;backdrop-filter:blur(9px)}
+.icon:hover,.soft:hover{background:#ffffff38}
+#brand{position:absolute;top:var(--edge);left:var(--pad);height:44px;display:flex;align-items:center;gap:14px;letter-spacing:.23em;font-size:clamp(11px,1.03vw,18px)}
+.flag{height:1.22em;width:3.4em;display:inline-block;background:linear-gradient(90deg,#20b67e 33%,#fff 33%,#fff 66%,#ff382d 66%);transform:skew(-16deg)}
+#main{position:absolute;left:var(--pad);top:49%;transform:translateY(-50%);font-size:clamp(12px,min(1.13vw,2.14vh),23px)}
+h1{font:normal min(11.1vw,18.5vh) / .789 Race;letter-spacing:-.035em;margin:0 0 .245em -.025em;transform:skew(-4deg);text-shadow:0 .035em .13em #0005}
+h1 span{display:block;color:var(--red);margin-left:-.095em}
+#course{display:flex;align-items:center;gap:.5em;font-size:1.55em;letter-spacing:-.025em;margin:0}
+#course svg{width:.84em;height:.84em}
+.cap{font-size:.85em;letter-spacing:.14em;text-transform:uppercase}
+#details{display:flex;align-items:center;gap:1em;color:#dae0e6;margin:1.22em 0 2.5em}
+#details i{background:#fff6;width:.28em;height:.28em;border-radius:50%}
+#weather{letter-spacing:inherit;gap:.52em;text-transform:uppercase}
+#weather:hover{color:#ff978c}
+.cta,.soft{font:normal 1.54em Race;letter-spacing:.028em;text-transform:uppercase;min-width:10em;min-height:2.57em;padding:0 1em;transform:skew(-9deg);border-radius:3px}
+.cta{background:#f82f22;box-shadow:0 6px 30px #ae180d32;justify-content:space-between;gap:2em}
+.cta:hover,.soft:hover{transform:skew(-9deg) translateY(-2px)}.cta:hover{background:#ff4d38}
+.cta svg{stroke-width:2.6;width:1.04em;height:1.04em}
+.soft{background:#ffffff14;border:1px solid #fff6}
+#foot{position:absolute;bottom:var(--edge);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:end;font-size:clamp(12px,1.05vw,19px)}
+#foot button{height:40px;letter-spacing:.11em}
+#foot svg{width:1.8em;height:1.8em}
+#record{display:flex;align-items:center;gap:1.2em;text-align:right}#record strong{font:1.65em Race;display:block;margin-top:.07em}
+#route{width:7.65em;height:5.6em}
+#hud{text-shadow:0 2px 9px #000b;font-size:clamp(13px,1.25vw,22px)}
+#stats,#times,#dial,#map,#alert{position:absolute}
+#stats{left:4%;top:var(--edge);display:flex;gap:2.2em}
+#stats b,#dial b{display:block;font:2.25em Race;line-height:1}
+#stats em{font-size:.62em;color:#e3eaf0;font-style:normal}
+#times{left:50%;top:var(--edge);transform:translateX(-50%);text-align:center}
+#timer{display:block;font:2.27em Race;line-height:1}
+#dial{right:4.3%;bottom:6%;display:flex;align-items:center;gap:.87em;border-bottom:.25em solid #fff5;padding-bottom:.44em}
+#dial b{font-size:4.35em}#gear{font:1.6em Race;text-align:center;background:#e52a1d;transform:skew(-9deg)}
+#rpm{height:.25em;background:var(--red);position:absolute;bottom:-.25em;left:0}
+#map{width:12.3em;height:9em;bottom:5%;left:4%;filter:drop-shadow(0 2px 5px #05101c)}
+#alert{left:50%;top:23%;transform:translateX(-50%);font:1.65em Race;white-space:nowrap}
+#count{position:absolute;top:31%;width:100%;text-align:center;font:15vh Race}
+#veil{background:#030b14ba;backdrop-filter:blur(9px);display:grid;place-items:center;z-index:10}
+.panel{width:min(87vw,440px);text-align:center;display:flex;align-items:stretch;flex-direction:column;gap:14px;font-size:clamp(13px,2vh,18px)}
+h2{font:4.5em/.94 Race;text-transform:uppercase;letter-spacing:-.028em;margin:.2em auto}
+.panel .cta{justify-content:center}.panel button{min-height:2.16em}.panel .text{font-size:.92em;min-height:2.6em;letter-spacing:.08em;text-transform:uppercase}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #fff3;padding:.53em 0}
+kbd{background:#fff2;border:1px solid #fff5;padding:.17em .47em;border-radius:4px;font:inherit;margin-left:.2em}
+#touch{display:none;position:absolute;inset:auto 4% 3%;justify-content:space-between}
+#touch div{display:flex;gap:9px}
+#touch button{border-radius:14px;width:clamp(53px,10vw,94px);height:clamp(55px,11vw,96px);background:#0005;border:1px solid #fffa;font-size:15px}
+#touch button.down{background:#ef3b2bba}
+@media(pointer:coarse){#touch{display:flex}#dial,#map{bottom:24%;font-size:11px}}
+@media(max-aspect-ratio: 6/5){#cover{background:linear-gradient(0deg,#040b12 8%,transparent 55%,#03091177),var(--art) 65% 40%/auto 88% no-repeat}#main{top:auto;bottom:14%;transform:none}h1{font-size:13vw}#main{font-size:14px}}
+@media(max-aspect-ratio: 3/4){#cover{background:linear-gradient(0deg,#030911 42%,transparent 55%,#03091155 80%,#030911 93%),var(--art) 93% 16%/auto 49% no-repeat}#main{bottom:13%;font-size:clamp(12px,1.65vh,17px)}h1{display:flex;gap:.22em;font-size:15vw;margin-bottom:.5em}#record #route{display:none}#brand{font-size:10px;letter-spacing:.09em;gap:6px}.icon{width:37px;height:37px}.top{gap:6px}#stats{gap:1em}#times{top:14%}#hud .top{top:4%}}
+@media(max-height:540px){.icon{width:34px;height:34px}#brand{height:34px}#main{font-size:11px;top:51%}#details{margin:.7em 0 1.1em}#record{font-size:10px}.panel{font-size:12px;gap:7px}h2{font-size:3.1em}#foot button{height:29px}#dial,#map{font-size:10px}}
+</style></head><body>
+<canvas id="game" class="full"></canvas><div id="cover" class="full"></div><div class="vignette full"></div><canvas class="full" id="rain"></canvas>
+<div class="top"><button class="icon" id="camera" aria-label="Switch camera" title="Camera (C)" hidden></button><button class="icon" id="audio" aria-label="Toggle sound" title="Sound (M)"></button><button class="icon" id="expand" aria-label="Fullscreen" title="Fullscreen (F)"></button><button class="icon" id="pause" aria-label="Pause" title="Pause (Esc)" hidden></button></div>
+<main id="menu">
+<div id="brand"><i class="flag"></i> CLASSIC GRAND PRIX</div>
+<div id="main"><h1>ROSSO<span>CORSA</span></h1>
+<div id="course">Lago di Como</div>
+<div id="details" class="cap">2 laps<i></i>5 rivals<i></i><button id="weather" title="Change track conditions"></button></div>
+<button class="cta" id="start">Start race</button></div>
+<div id="foot"><button id="help" class="cap">Controls</button><div id="record"><div><span class="cap">Best lap</span><strong id="best">--:--.---</strong></div><canvas width="480" height="350" id="route"></canvas></div></div>
+</main>
+<section id="hud" class="full" hidden>
+<div id="stats"><div><span class="cap">Position</span><b><span id="place">6</span><em> / 6</em></b></div><div><span class="cap">Lap</span><b><span id="lap">1</span><em> / 2</em></b></div></div>
+<div id="times"><span id="timer">00:00.000</span><span class="cap" id="last"></span></div>
+<canvas id="map" width="480" height="350"></canvas>
+<div id="dial"><b id="speed">0</b><div><div id="gear">1</div><span class="cap">km/h</span></div><div id="rpm"></div></div>
+<div id="alert"></div><div id="count"></div>
+<div id="touch"><div><button data-code="ArrowLeft">◀</button><button data-code="ArrowRight">▶</button></div><div><button data-code="ArrowDown">BRAKE</button><button data-code="ArrowUp">GAS</button></div></div>
+</section>
+<div id="veil" class="full" hidden><section class="panel" id="panel" role="dialog" aria-modal="true"></section></div>
+<script>$BUNDLE</script></body></html>
