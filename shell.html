@@ -67,15 +67,93 @@ kbd{background:#fff2;border:1px solid #fff5;padding:.17em .47em;border-radius:4p
 @media(max-aspect-ratio: 6/5){#cover img{height:88%;top:4.8%;object-position:65% center}#cover::after{background:linear-gradient(0deg,#040b12 8%,transparent 55%,#03091177)}#main{top:auto;bottom:14%;transform:none}h1{font-size:13vw}#main{font-size:14px}}
 @media(max-aspect-ratio: 3/4){#cover img{height:49%;top:8.16%;object-position:93% center}#cover::after{background:linear-gradient(0deg,#030911 42%,transparent 55%,#03091155 80%,#030911 93%)}#main{bottom:13%;font-size:clamp(12px,1.65vh,17px)}h1{display:flex;gap:.22em;font-size:15vw;margin-bottom:.5em}#record #route{display:none}#brand{font-size:10px;letter-spacing:.09em;gap:6px}.icon{width:37px;height:37px}.top{gap:6px}#stats{gap:1em}#times{top:14%}#hud .top{top:4%}}
 @media(max-height:540px){.icon{width:34px;height:34px}#brand{height:34px}#main{font-size:11px;top:51%}#details{margin:.7em 0 1.1em}#record{font-size:10px}.panel{font-size:12px;gap:7px}h2{font-size:3.1em}#foot button{height:29px}#dial,#map{font-size:10px}}
+#tilt,#tiltNote,#steerMeter{display:none}
+#actions{display:flex;align-items:center;gap:12px}
+html{overscroll-behavior:none}
+#touch button{touch-action:none;-webkit-touch-callout:none;transition:none}
+#touch [data-code=ArrowUp]{background:#106a45ad}
+#touch [data-code=ArrowDown]{background:#941e1aca}
+#touch button.down{background:#fff;color:#101923}
+#touch #centre{display:none}
+.tilting #touch #centre{display:flex}
+.tilting #turnPad{display:none}
+#steerMeter{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));left:50%;width:100px;height:5px;transform:translateX(-50%);border-radius:6px;background:#0c1224b0;border:1px solid #fff7}
+#steerMeter i{position:absolute;top:-5px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 6px black}
+.touchDevice{--pad:max(5.4vw,env(safe-area-inset-left),env(safe-area-inset-right));--edge:max(14px,4vh,env(safe-area-inset-top))}
+.touchDevice #foot{bottom:max(3.5%,env(safe-area-inset-bottom))}
+.touchDevice #touch{display:flex;bottom:max(4%,env(safe-area-inset-bottom));left:var(--pad);right:var(--pad)}
+.touchDevice #tilt{display:flex;min-width:6em;padding:0 .7em;gap:.4em;background:#071220b5;border:1px solid #fff9}
+.touchDevice #tilt[aria-pressed=true]{background:#105f43;border-color:#49e4a8}
+.touchDevice #tiltNote{display:block;font-size:13px;line-height:1.2;text-shadow:0 2px 4px black;margin-top:8px;max-width:88vw;position:absolute}
+.touchDevice .icon{width:44px;height:44px}
+.touchDevice #actions button{min-height:46px;font-size:clamp(16px,2.4vh,22px)}
+.touchDevice #start{min-width:8em;gap:1em}
+.touchDevice #dial,.touchDevice #map{bottom:calc(max(4%,env(safe-area-inset-bottom)) + clamp(55px,11vw,96px) + 12px);font-size:10px}
+.touchDevice #dial{right:var(--pad)}
+.touchDevice #map,.touchDevice #stats{left:var(--pad)}
+.touchDevice .top{gap:6px}
+.touchDevice #stats{font-size:12px}
+.touchDevice #weather{min-height:32px}
+.touchDevice #details{margin:6px 0 14px;letter-spacing:.08em;font-size:12px;gap:.72em}
+.touchDevice .panel{font-size:16px;gap:10px}
+.touchDevice .panel h2{font-size:clamp(32px,8vh,56px)}
+.touchDevice .panel button{font-size:19px;min-height:44px}
+.touchDevice .panel button.text{font:14px Barlow}
+.touchDevice .panel p{line-height:1.35;margin:0}
+.touchDevice.tilting #steerMeter{display:block}
+.touchDevice #alert{font-size:clamp(16px,3vw,26px)}
+.touchDevice #reset{display:flex}
+@media(max-width:560px){
+.touchDevice #touch button{width:clamp(54px,17vw,85px);height:74px;font-size:14px}
+.touchDevice #touch div{gap:6px}
+.touchDevice #dial,.touchDevice #map{bottom:calc(max(4%,env(safe-area-inset-bottom)) + 88px)}
+.touchDevice #steerMeter{bottom:calc(max(4%,env(safe-area-inset-bottom)) + 97px);width:68px}
+.touchDevice #actions{gap:10px}
+.touchDevice #actions button{font-size:clamp(16px,5vw,20px)}
+.touchDevice #times{top:calc(var(--edge) + 61px)}
+.touchDevice #stats{gap:.75em}
+.touchDevice #brand{max-width:47vw}
+.touchDevice #main{bottom:max(17%,calc(env(safe-area-inset-bottom) + 86px))}
+.touchDevice #record{font-size:11px}
+.touchDevice #touch #centre{width:84px}
+.touchDevice #alert{top:26%}
+}
+@media(max-height:540px){
+.touchDevice #main{top:49%;bottom:auto;transform:translateY(-50%)}
+.touchDevice #main h1{font-size:min(15.5vh,10vw);margin-bottom:.25em}
+.touchDevice #details{margin:0 0 3px}
+.touchDevice #touch button{height:clamp(55px,18vh,85px)}
+.touchDevice #dial,.touchDevice #map{bottom:calc(max(4%,env(safe-area-inset-bottom)) + clamp(55px,18vh,85px) + 10px);font-size:9px}
+.touchDevice #record{font-size:9px}
+.touchDevice #foot{bottom:max(2%,env(safe-area-inset-bottom))}
+.touchDevice #tiltNote{max-width:64vw;font-size:12px;background:#081321a8}
+.touchDevice .panel{gap:4px}
+.touchDevice #stats{font-size:11px}
+.touchDevice #alert{top:26%}
+.touchDevice .panel p{font-size:14px}
+}
+@media(max-height:370px){
+.touchDevice #brand{display:none}
+.touchDevice #main{top:42%}
+.touchDevice #main h1{display:flex;gap:.22em}
+.touchDevice #map,.touchDevice #dial{font-size:8px}
+.touchDevice .panel h2{margin:0;font-size:26px}
+.touchDevice #foot{bottom:4px}
+}
+@media(max-width:720px) and (orientation:landscape){
+.touchDevice #times{left:45%;font-size:10px}
+.touchDevice #stats{gap:1em}
+.touchDevice #alert{top:26%}
+}
 </style></head><body>
 <canvas id="game" class="full"></canvas><div id="cover" class="full"><img src="$COVER" alt="" fetchpriority="high"></div><div class="vignette full"></div><canvas class="full" id="rain"></canvas>
-<div class="top"><button class="icon" id="camera" aria-label="Switch camera" title="Camera (C)" hidden></button><button class="icon" id="audio" aria-label="Toggle sound" title="Sound (M)"></button><button class="icon" id="expand" aria-label="Fullscreen" title="Fullscreen (F)"></button><button class="icon" id="pause" aria-label="Pause" title="Pause (Esc)" hidden></button></div>
+<div class="top"><button class="icon" id="reset" aria-label="Return to track" hidden></button><button class="icon" id="camera" aria-label="Switch camera" title="Camera (C)" hidden></button><button class="icon" id="audio" aria-label="Toggle sound" title="Sound (M)"></button><button class="icon" id="expand" aria-label="Fullscreen" title="Fullscreen (F)"></button><button class="icon" id="pause" aria-label="Pause" title="Pause (Esc)" hidden></button></div>
 <main id="menu">
 <div id="brand"><i class="flag"></i> CLASSIC GRAND PRIX</div>
 <div id="main"><h1>ROSSO<span>CORSA</span></h1>
 <div id="course">Lago di Como</div>
 <div id="details" class="cap">2 laps<i></i>5 rivals<i></i><button id="weather" title="Change track conditions"></button></div>
-<button class="cta" id="start">Start race</button></div>
+<div id="actions"><button class="cta" id="start">Start race</button><button class="soft" id="tilt" aria-pressed="false">Tilt off</button></div><div id="tiltNote" role="status"></div></div>
 <div id="foot"><button id="help" class="cap">Controls</button><div id="record"><div><span class="cap">Best lap</span><strong id="best">--:--.---</strong></div><canvas width="480" height="350" id="route"></canvas></div></div>
 </main>
 <section id="hud" class="full" hidden>
@@ -84,7 +162,7 @@ kbd{background:#fff2;border:1px solid #fff5;padding:.17em .47em;border-radius:4p
 <canvas id="map" width="480" height="350"></canvas>
 <div id="dial"><b id="speed">0</b><div><div id="gear">1</div><span class="cap">km/h</span></div><div id="rpm"></div></div>
 <div id="alert"></div><div id="count"></div>
-<div id="touch"><div><button data-code="ArrowLeft">◀</button><button data-code="ArrowRight">▶</button></div><div><button data-code="ArrowDown">BRAKE</button><button data-code="ArrowUp">GAS</button></div></div>
+<div id="steerMeter"><i></i></div><div id="touch"><div id="turnPad"><button data-code="ArrowLeft" aria-label="Steer left">LEFT</button><button data-code="ArrowRight" aria-label="Steer right">RIGHT</button></div><button id="centre">CENTRE</button><div><button data-code="ArrowDown">BRAKE</button><button data-code="ArrowUp">GAS</button></div></div>
 </section>
 <div id="veil" class="full" hidden><section class="panel" id="panel" role="dialog" aria-modal="true"></section></div>
 <script>$BUNDLE</script></body></html>

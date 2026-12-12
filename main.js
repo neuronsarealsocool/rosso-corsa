@@ -1,3 +1,4 @@
+import {makeTilt} from './tilt.js'
 import {create} from './circuit.js'
 import {length,laps,at,grid,drive,step,recover,rivals,target,contact,clamp} from './physics.js'
 const $=id=>document.getElementById(id)
@@ -5,7 +6,24 @@ const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></sv
 $('expand').innerHTML=icon('M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15')
 $('pause').innerHTML=icon('M8 5V19 M16 5V19')
 $('camera').innerHTML=icon('M2 7H7L9 4H15L17 7H22V20H2Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13')
-$('start').innerHTML+=icon('M4 4L12 12L4 20M12 4L20 12L12 20')
+const mobile=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0
+document.body.classList.toggle('touchDevice',mobile)
+const tilt=makeTilt(note=>{
+ document.body.classList.toggle('tilting',tilt.enabled)
+ $('tilt').textContent=tilt.enabled?'Tilt on':tilt.waiting?'Waiting…':'Tilt off'
+ $('tilt').setAttribute('aria-pressed',String(tilt.enabled))
+ $('tiltNote').textContent=note
+ $('start').disabled=tilt.waiting
+ $('help').disabled=tilt.waiting
+})
+$('tilt').onclick=tilt.toggle
+$('centre').onclick=()=>{tilt.centre();message('STEERING CENTRED')}
+$('reset').innerHTML=icon('M5 4V10H11 M5 10A8 8 0 1 1 5 16')
+$('reset').onclick=()=>{if(state==='racing'){recover(p);world.reset();message('BACK ON TRACK')}}
+if(!document.fullscreenEnabled)$('expand').hidden=true
+const meter=$('steerMeter').firstElementChild
+let autoGas=false
+function gasLabel(){return 'Auto throttle · '+(autoGas?'On':'Off')}
 $('help').insertAdjacentHTML('afterbegin',icon('M2 5H22V19H2Z M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M8 15h8'))
 const keys=new Set()
 let state='menu',before,view=0,wet=1,cars=grid(),p=cars[0],world,clock=0,race=0,elapsed=0,acc=0,notice='',until=0,placing,beepAt,lastTime=0,muted=false
@@ -73,19 +91,26 @@ function panel(title,content,items){
  $('veil').hidden=false
  $('panel').innerHTML='<h2>'+title+'</h2>'+content
  items.forEach(([name,action],i)=>{
-  const el=document.createElement('button');el.className=['cta','soft','text'][i];el.textContent=name;el.onclick=action;$('panel').appendChild(el)
+  const el=document.createElement('button');el.className=['cta','soft'][i]||'text';el.textContent=name;el.onclick=action;$('panel').appendChild(el)
  })
  $('panel').querySelector('button')?.focus({preventScroll:true})
 }
 function controls(){
  state='help'
+ if(mobile){
+  const advice='<p>Tap Tilt on the menu and allow motion access. Hold the phone level, then turn it like a steering wheel. Tap Centre to reset your grip.</p><p>Or hold Left and Right to steer. Hold Gas to accelerate and Brake to slow down or reverse. Landscape gives a wider view.</p>'
+  panel('Controls',advice,[['Back',menu],[gasLabel(),()=>{autoGas=!autoGas;controls()}]])
+  return
+ }
  const rows=[['Steer','A D','← →'],['Accelerate','W','↑'],['Brake / reverse','S','↓'],['Handbrake','Space'],['Change camera','C'],['Return to track','R'],['Sound / fullscreen','M F'],['Pause','Esc']]
  panel('Controls',rows.map(([label,...keys])=>'<div class="row">'+label+'<div>'+keys.map(k=>'<kbd>'+k+'</kbd>').join('')+'</div></div>').join(''),[['Back',menu]])
 }
 $('help').onclick=controls
 function menu(){
  state='menu';keys.clear()
- for(let i of ['cover','menu','expand'])$(i).hidden=false
+ $('expand').hidden=!document.fullscreenEnabled
+ $('reset').hidden=true
+ for(let i of ['cover','menu'])$(i).hidden=false
  for(let i of ['hud','camera','pause','veil'])$(i).hidden=true
  conditions()
 }
@@ -93,14 +118,23 @@ function pause(){
  if(!['count','racing'].includes(state))return
  before=state;state='paused';keys.clear()
  document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'))
- panel('Paused','',[['Resume',resume],['Restart race',start],['Main menu',menu]])
+ pausePanel()
+}
+function pausePanel(){
+ const options=[['Resume',resume],['Restart race',start]]
+ if(mobile){
+  options.push([gasLabel(),()=>{autoGas=!autoGas;pausePanel()}])
+  if(tilt.enabled)options.push(['Use touch steering',()=>{tilt.toggle();pausePanel()}])
+ }
+ options.push(['Main menu',menu])
+ panel('Paused','',options)
 }
 function resume(){state=before;$('veil').hidden=true;lastTime=performance.now()}
 $('pause').onclick=pause
 function message(text,duration=1.3){notice=text;until=race+duration}
 $('camera').onclick=()=>{view=(view+1)%4;message(['Chase','High chase','Bonnet','Front view'][view])}
 async function start(){
- if(state==='loading')return
+ if(state==='loading'||tilt.waiting)return
  state='loading';initAudio();$('veil').hidden=true
  const original=$('start').innerHTML;$('start').textContent='Preparing grid…'
  try{
@@ -110,6 +144,8 @@ async function start(){
    world.reset();world.render(cars,0,wet,0,clock)
    for(let i of ['cover','menu','expand'])$(i).hidden=true
    for(let i of ['hud','camera','pause'])$(i).hidden=false
+   $('reset').hidden=!mobile
+   if(tilt.enabled)tilt.centre()
    state='count';lastTime=performance.now();hud()
  }catch(e){
    console.error(e);state='error';panel('Grid unavailable','Open the game in Chrome or Edge with WebGL 2 and hardware acceleration enabled.',[['Back',menu]])
@@ -130,8 +166,10 @@ function tick(){
    return
  }
  if(state==='count'){state='racing';ping(985)}
- const gas=held('ArrowUp','KeyW'),stop=held('ArrowDown','KeyS')
- drive(p,{turn:held('ArrowRight','KeyD')-held('ArrowLeft','KeyA'),gas,stop,hand:held('Space')},wet)
+ const stop=held('ArrowDown','KeyS')
+ const gas=stop?0:autoGas?1:held('ArrowUp','KeyW')
+ const manual=held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
+ drive(p,{turn:manual||tilt.step(step),gas,stop,hand:held('Space')},wet)
  for(let i=1;i<cars.length;i++)rivals(cars[i],cars,wet,step)
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)contact(cars[i],cars[j])
  placing=cars.filter(c=>c.s>p.s).length+1
@@ -150,12 +188,14 @@ function tick(){
  elapsed=race-p.time
 }
 function hud(){
+ if(tilt.enabled)meter.style.left=(50+tilt.turn*46)+'%'
+ $('touch').querySelector('[data-code=ArrowUp]').textContent=autoGas?'AUTO':'GAS'
  $('speed').textContent=Math.round(Math.abs(p.u)*3.6);$('gear').textContent=p.gear<0?'R':p.gear
  $('rpm').style.width=clamp(p.rpm/55,0,100)+'%';$('place').textContent=placing
  $('timer').textContent=elapsed>0?format(elapsed):'00:00.000';$('last').textContent=p.split?'Last  '+format(p.split):p.lap?'Lap time':'Race start'
  $('count').textContent=race<0?Math.ceil(-race):race<.81?'GO':''
  $('lap').textContent=clamp(p.lap,1,laps);map($('map'),true)
- $('alert').textContent=race<until?notice:Math.abs(p.h)>1.6?'WRONG WAY   ·   R TO RESET':p.u>target(p.s,wet)*1.025?'BRAKE   ·   '+Math.round(3.6*target(p.s,wet))+' KM/H':Math.abs(p.d)>5.58?'LOW GRIP':''
+ $('alert').textContent=race<until?notice:Math.abs(p.h)>1.6?(mobile?'WRONG WAY':'WRONG WAY   ·   R TO RESET'):p.u>target(p.s,wet)*1.025?'BRAKE   ·   '+Math.round(3.6*target(p.s,wet))+' KM/H':Math.abs(p.d)>5.58?'LOW GRIP':''
 }
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
@@ -167,15 +207,17 @@ window.addEventListener('keydown',e=>{
   case 'KeyF':$('expand').click();break
   case 'Escape':case 'KeyP':if(state==='paused')resume();else if(state==='help'||state==='error')menu();else pause();break
   case 'KeyC':if(state==='racing'||state==='count')$('camera').click();break
-  case 'KeyR':if(state==='racing'){recover(p);world.reset();message('BACK ON TRACK')};break
+  case 'KeyR':$('reset').click();break
   case 'Enter':if(state==='menu'||state==='result')start();break
  }
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('blur',()=>{keys.clear();pause()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+$('touch').oncontextmenu=e=>e.preventDefault()
 for(const b of document.querySelectorAll('[data-code]')){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.code);b.classList.add('down')}
- b.onlostpointercapture=()=>{keys.delete(b.dataset.code);b.classList.remove('down')}
+ b.onpointercancel=b.onpointerup=b.onlostpointercapture=()=>{keys.delete(b.dataset.code);b.classList.remove('down')}
 }
 const rain=$('rain'),r=rain.getContext('2d')
 const drops=Array.from({length:1600},()=>[Math.random(),Math.random(),.17+Math.random()*.83])

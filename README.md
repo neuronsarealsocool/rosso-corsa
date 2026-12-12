@@ -1,6 +1,6 @@
 # Rosso Corsa
 
-[Download Rosso Corsa](https://github.com/neuronsarealsocool/rosso-corsa/releases/latest/download/Rosso-Corsa.html) and open the saved file in a WebGL 2 browser such as Chrome or Edge. Everything is embedded for offline play. The game does not need a server or an installation.
+[Play Rosso Corsa online](https://rosso-corsa.neuronsarealsocool.chatgpt.site) on a phone or desktop browser. For an offline copy, [download Rosso Corsa](https://github.com/neuronsarealsocool/rosso-corsa/releases/latest/download/Rosso-Corsa.html) and open the saved file in a WebGL 2 browser such as Chrome or Edge. Everything is embedded for offline play. The game does not need a server or an installation.
 
 Race the red roadster against five computer drivers over two laps of a fictional 1.299 km Lake Como circuit. Click the weather label before starting to cycle through heavy rain, light rain and dry asphalt. Best laps are saved separately for each setting when the browser allows local storage.
 
@@ -21,7 +21,13 @@ Race the red roadster against five computer drivers over two laps of a fictional
 | M | Toggle sound |
 | F | Toggle fullscreen |
 
-Brake before the bend and ease off the throttle when the rear starts sliding. The brake prompt gives a suggested speed. Wet areas reduce the grip available for steering and braking. The automatic gearbox has four forward gears. Touch devices have on-screen pedals and steering.
+Brake before the bend and ease off the throttle when the rear starts sliding. The brake prompt gives a suggested speed. Wet areas reduce the grip available for steering and braking. The automatic gearbox has four forward gears.
+
+## Phone controls
+
+Open the live game in your phone browser and rotate to landscape for a wider view. Tap **Tilt off** to enable steering with motion sensors. Allow motion access if asked. Hold your phone in your neutral driving position as the race starts. Lower the side you want to turn toward, and tap **Centre** to recalibrate. Sensor readings are processed on the device.
+
+Hold **Gas** to accelerate or **Brake** to slow down and reverse. Enable **Auto throttle** from Controls or Pause to accelerate automatically until you brake. You can always use the Left and Right buttons without sensor access. To switch back during a race, pause and select **Use touch steering**.
 
 ## Model and limits
 
@@ -29,6 +35,6 @@ The car is an original 3D approximation built from one photo. Unseen surfaces an
 
 ## Source and checks
 
-Run `npm ci` and `npm run build` to rebuild the HTML. Run `npm test` for braking-distance comparisons and automated two-lap drives. With Chrome installed, `node smoke.mjs` exercises the offline build and `node check-ui.mjs` tests menu and lap transitions with an in-memory checkpoint fixture. Both write preview images locally.
+Run `npm ci` and `npm run build` to rebuild the HTML. Run `npm test` for braking-distance comparisons and automated two-lap drives. With Chrome installed, `node smoke.mjs` exercises the offline build and `node check-ui.mjs` tests menu and lap transitions with an in-memory checkpoint fixture. Run `node mobile.mjs` to exercise touch controls, simulated tilt and permission fallback. Browser tests write preview images locally.
 
 The original reference photo stays local and is unnecessary for the build. See artwork.txt for the two built-in ImageGen prompts. Three.js and Barlow font licenses are embedded in the HTML.

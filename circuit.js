@@ -61,7 +61,8 @@ function ribbon(lo,hi,y1,y2,mat){
  return new T.Mesh(g,mat)
 }
 export async function create(canvas){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+ const mobile=matchMedia("(any-pointer:coarse)").matches||navigator.maxTouchPoints>0
+ const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(54,1,.06,910),mirror=cam.clone()
  const image=await new T.TextureLoader().loadAsync(__LAKE__)
  image.colorSpace=T.SRGBColorSpace;image.wrapS=T.MirroredRepeatWrapping;image.repeat.set(2,1)
@@ -217,9 +218,10 @@ export async function create(canvas){
  }
  let yaw=0,mode=-1
  function resize(){
-  const ratio=Math.min(devicePixelRatio,1.5,1800/innerWidth,1250/innerHeight)
+  const ratio=Math.min(devicePixelRatio,mobile?1.4:1.5,(mobile?1100:1800)/innerWidth,(mobile?1100:1250)/innerHeight)
   renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false)
-  rt.setSize(Math.floor(innerWidth*ratio*.5),Math.floor(innerHeight*ratio*.5))
+  const quality=mobile?.33:.5
+  rt.setSize(Math.floor(innerWidth*ratio*quality),Math.floor(innerHeight*ratio*quality))
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
  }
  resize();window.addEventListener('resize',resize)
@@ -239,7 +241,8 @@ export async function create(canvas){
   yaw=mode!==view?wanted:yaw+Math.atan2(Math.sin(wanted-yaw),Math.cos(wanted-yaw))*(1-Math.exp(-dt*(view===2?70:9)))
   mode=view
   const forward=new V(Math.sin(yaw),0,-Math.cos(yaw))
-  const [dist,elev,pitch]=[[6.95,2.74,.218],[9.8,4.48,.312],[-.23,1.36,.096],[5.75,1.41,.098]][view]
+  let [dist,elev,pitch]=[[6.95,2.74,.218],[9.8,4.48,.312],[-.23,1.36,.096],[5.75,1.41,.098]][view]
+  if(cam.aspect<.82&&view!==2)dist+=Math.min(3,(.82-cam.aspect)*5)
   cam.position.copy(models[0].position).addScaledVector(forward,-dist)
   cam.position.y=elev+c.hit*.086*Math.sin(clock*122)
   cam.fov=clamp(52+Math.abs(c.u)*.178+(1.43-cam.aspect)*15,50,81);cam.updateProjectionMatrix()
