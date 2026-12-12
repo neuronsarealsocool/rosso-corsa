@@ -3,7 +3,7 @@
 @font-face{font-family:Race;src:url($RACE)}
 @font-face{font-family:Barlow;src:url($BARLOW)}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
-:root{color-scheme:dark;--red:#ff392d;--white:#fffaf0;--art:url($COVER);--pad:5.4vw;--edge:clamp(18px,5.3vh,62px)}
+:root{color-scheme:dark;--red:#ff392d;--white:#fffaf0;--pad:5.4vw;--edge:clamp(18px,5.3vh,62px)}
 body{background:#071019;color:var(--white);margin:0;font:16px Barlow,Arial,sans-serif;overflow:hidden}
 button{cursor:pointer;display:flex;justify-content:center;align-items:center;gap:.7em;border:0;background:none;color:inherit;font:inherit;padding:0;transition:background .18s,transform .18s,color .18s}
 button:hover{color:white;transform:translateY(-2px)}
@@ -11,7 +11,9 @@ button:active{transform:scale(.98)}button:focus-visible{outline:2px solid white;
 svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 .full{position:absolute;inset:0;width:100%;height:100%}
-#cover{background:linear-gradient(90deg,#040b12 0%,#040b12c9 13%,#040b1240 40%,transparent 65%),linear-gradient(0deg,#030910bf,transparent 29%),var(--art) center center/cover no-repeat}
+#cover{overflow:hidden;background:#040b12}
+#cover img{position:absolute;width:100%;height:100%;object-fit:cover}
+#cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#040b12 0%,#040b12c9 13%,#040b1240 40%,transparent 65%),linear-gradient(0deg,#030910bf,transparent 29%)}
 #rain,.vignette{pointer-events:none}.vignette{background:radial-gradient(ellipse at 50% 44%,transparent 54%,#00040a55)}
 .top{position:absolute;right:var(--pad);top:var(--edge);display:flex;gap:12px;z-index:8}
 .icon{width:45px;height:45px;border-radius:50%;background:#08121b70;border:1px solid #ffffff59;backdrop-filter:blur(9px)}
@@ -62,11 +64,11 @@ kbd{background:#fff2;border:1px solid #fff5;padding:.17em .47em;border-radius:4p
 #touch button{border-radius:14px;width:clamp(53px,10vw,94px);height:clamp(55px,11vw,96px);background:#0005;border:1px solid #fffa;font-size:15px}
 #touch button.down{background:#ef3b2bba}
 @media(pointer:coarse){#touch{display:flex}#dial,#map{bottom:24%;font-size:11px}}
-@media(max-aspect-ratio: 6/5){#cover{background:linear-gradient(0deg,#040b12 8%,transparent 55%,#03091177),var(--art) 65% 40%/auto 88% no-repeat}#main{top:auto;bottom:14%;transform:none}h1{font-size:13vw}#main{font-size:14px}}
-@media(max-aspect-ratio: 3/4){#cover{background:linear-gradient(0deg,#030911 42%,transparent 55%,#03091155 80%,#030911 93%),var(--art) 93% 16%/auto 49% no-repeat}#main{bottom:13%;font-size:clamp(12px,1.65vh,17px)}h1{display:flex;gap:.22em;font-size:15vw;margin-bottom:.5em}#record #route{display:none}#brand{font-size:10px;letter-spacing:.09em;gap:6px}.icon{width:37px;height:37px}.top{gap:6px}#stats{gap:1em}#times{top:14%}#hud .top{top:4%}}
+@media(max-aspect-ratio: 6/5){#cover img{height:88%;top:4.8%;object-position:65% center}#cover::after{background:linear-gradient(0deg,#040b12 8%,transparent 55%,#03091177)}#main{top:auto;bottom:14%;transform:none}h1{font-size:13vw}#main{font-size:14px}}
+@media(max-aspect-ratio: 3/4){#cover img{height:49%;top:8.16%;object-position:93% center}#cover::after{background:linear-gradient(0deg,#030911 42%,transparent 55%,#03091155 80%,#030911 93%)}#main{bottom:13%;font-size:clamp(12px,1.65vh,17px)}h1{display:flex;gap:.22em;font-size:15vw;margin-bottom:.5em}#record #route{display:none}#brand{font-size:10px;letter-spacing:.09em;gap:6px}.icon{width:37px;height:37px}.top{gap:6px}#stats{gap:1em}#times{top:14%}#hud .top{top:4%}}
 @media(max-height:540px){.icon{width:34px;height:34px}#brand{height:34px}#main{font-size:11px;top:51%}#details{margin:.7em 0 1.1em}#record{font-size:10px}.panel{font-size:12px;gap:7px}h2{font-size:3.1em}#foot button{height:29px}#dial,#map{font-size:10px}}
 </style></head><body>
-<canvas id="game" class="full"></canvas><div id="cover" class="full"></div><div class="vignette full"></div><canvas class="full" id="rain"></canvas>
+<canvas id="game" class="full"></canvas><div id="cover" class="full"><img src="$COVER" alt="" fetchpriority="high"></div><div class="vignette full"></div><canvas class="full" id="rain"></canvas>
 <div class="top"><button class="icon" id="camera" aria-label="Switch camera" title="Camera (C)" hidden></button><button class="icon" id="audio" aria-label="Toggle sound" title="Sound (M)"></button><button class="icon" id="expand" aria-label="Fullscreen" title="Fullscreen (F)"></button><button class="icon" id="pause" aria-label="Pause" title="Pause (Esc)" hidden></button></div>
 <main id="menu">
 <div id="brand"><i class="flag"></i> CLASSIC GRAND PRIX</div>
