@@ -1,3 +1,4 @@
+import {bindDrivingInput} from './driving-input.js'
 import {makeTilt} from './tilt.js'
 import {create} from './circuit.js'
 import {length,laps,at,grid,drive,step,recover,rivals,target,contact,clamp} from './physics.js'
@@ -23,10 +24,19 @@ $('reset').onclick=()=>{if(state==='racing'){recover(p);world.reset();message('B
 if(!document.fullscreenEnabled)$('expand').hidden=true
 const meter=$('steerMeter').firstElementChild
 let autoGas=false
+function toggleAutoGas(){
+ autoGas=!autoGas
+ $('touch').querySelector('[data-code=ArrowUp]').textContent=autoGas?'AUTO':'GAS'
+}
 function gasLabel(){return 'Auto throttle · '+(autoGas?'On':'Off')}
 $('help').insertAdjacentHTML('afterbegin',icon('M2 5H22V19H2Z M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M8 15h8'))
 const keys=new Set()
 let state='menu',before,view=0,wet=1,cars=grid(),p=cars[0],world,clock=0,race=0,elapsed=0,acc=0,notice='',until=0,placing,beepAt,lastTime=0,muted=false
+const controlsHeld=bindDrivingInput($('touch'),()=>state==='count'||state==='racing')
+function releaseInputs(){
+ keys.clear()
+ controlsHeld.clear()
+}
 const pad=x=>String(x).padStart(2,'0')
 const format=x=>!isFinite(x)||x<=0?'--:--.---':pad(Math.floor(x/60))+':'+pad(Math.floor(x%60))+'.'+String(Math.floor(x*1000)%1000).padStart(3,'0')
 let best=Infinity
@@ -99,7 +109,7 @@ function controls(){
  state='help'
  if(mobile){
   const advice='<p>Tap Tilt on the menu and allow motion access. Hold the phone level, then turn it like a steering wheel. Tap Centre to reset your grip.</p><p>Or hold Left and Right to steer. Hold Gas to accelerate and Brake to slow down or reverse. Landscape gives a wider view.</p>'
-  panel('Controls',advice,[['Back',menu],[gasLabel(),()=>{autoGas=!autoGas;controls()}]])
+  panel('Controls',advice,[['Back',menu],[gasLabel(),()=>{toggleAutoGas();controls()}]])
   return
  }
  const rows=[['Steer','A D','← →'],['Accelerate','W','↑'],['Brake / reverse','S','↓'],['Handbrake','Space'],['Change camera','C'],['Return to track','R'],['Sound / fullscreen','M F'],['Pause','Esc']]
@@ -107,7 +117,7 @@ function controls(){
 }
 $('help').onclick=controls
 function menu(){
- state='menu';keys.clear()
+ state='menu';releaseInputs()
  $('expand').hidden=!document.fullscreenEnabled
  $('reset').hidden=true
  for(let i of ['cover','menu'])$(i).hidden=false
@@ -116,14 +126,13 @@ function menu(){
 }
 function pause(){
  if(!['count','racing'].includes(state))return
- before=state;state='paused';keys.clear()
- document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'))
+ before=state;state='paused';releaseInputs()
  pausePanel()
 }
 function pausePanel(){
  const options=[['Resume',resume],['Restart race',start]]
  if(mobile){
-  options.push([gasLabel(),()=>{autoGas=!autoGas;pausePanel()}])
+  options.push([gasLabel(),()=>{toggleAutoGas();pausePanel()}])
   if(tilt.enabled)options.push(['Use touch steering',()=>{tilt.toggle();pausePanel()}])
  }
  options.push(['Main menu',menu])
@@ -135,7 +144,7 @@ function message(text,duration=1.3){notice=text;until=race+duration}
 $('camera').onclick=()=>{view=(view+1)%4;message(['Chase','High chase','Bonnet','Front view'][view])}
 async function start(){
  if(state==='loading'||tilt.waiting)return
- state='loading';initAudio();$('veil').hidden=true
+ state='loading';releaseInputs();initAudio();$('veil').hidden=true
  const original=$('start').innerHTML;$('start').textContent='Preparing grid…'
  try{
    await new Promise(r=>requestAnimationFrame(r))
@@ -153,11 +162,11 @@ async function start(){
 }
 $('start').onclick=start
 function finish(){
- state='result';keys.clear()
+ state='result';releaseInputs()
  const result=['','1st','2nd','3rd','4th','5th','6th'][placing]
  panel(result+' place','<div class="row">Race time <span>'+format(race)+'</span></div><div class="row">Fastest lap <span>'+format(p.best)+'</span></div>',[['Race again',start],['Main menu',menu]])
 }
-const held=(...codes)=>codes.some(x=>keys.has(x))?1:0
+const held=(...codes)=>codes.some(x=>keys.has(x)||controlsHeld.held.has(x))?1:0
 function tick(){
  race+=step
  if(race<0){
@@ -189,7 +198,6 @@ function tick(){
 }
 function hud(){
  if(tilt.enabled)meter.style.left=(50+tilt.turn*46)+'%'
- $('touch').querySelector('[data-code=ArrowUp]').textContent=autoGas?'AUTO':'GAS'
  $('speed').textContent=Math.round(Math.abs(p.u)*3.6);$('gear').textContent=p.gear<0?'R':p.gear
  $('rpm').style.width=clamp(p.rpm/55,0,100)+'%';$('place').textContent=placing
  $('timer').textContent=elapsed>0?format(elapsed):'00:00.000';$('last').textContent=p.split?'Last  '+format(p.split):p.lap?'Lap time':'Race start'
@@ -212,13 +220,15 @@ window.addEventListener('keydown',e=>{
  }
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
-window.addEventListener('blur',()=>{keys.clear();pause()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-$('touch').oncontextmenu=e=>e.preventDefault()
-for(const b of document.querySelectorAll('[data-code]')){
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.code);b.classList.add('down')}
- b.onpointercancel=b.onpointerup=b.onlostpointercapture=()=>{keys.delete(b.dataset.code);b.classList.remove('down')}
+function interrupt(){
+ if(state==='count'||state==='racing')pause()
+ else releaseInputs()
 }
+window.addEventListener('blur',interrupt)
+window.addEventListener('pagehide',interrupt)
+window.addEventListener('orientationchange',releaseInputs)
+screen.orientation?.addEventListener?.('change',releaseInputs)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()})
 const rain=$('rain'),r=rain.getContext('2d')
 const drops=Array.from({length:1600},()=>[Math.random(),Math.random(),.17+Math.random()*.83])
 function rainFX(dt,active){

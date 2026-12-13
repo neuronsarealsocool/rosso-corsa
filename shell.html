@@ -2,7 +2,7 @@
 <style>
 @font-face{font-family:Race;src:url($RACE)}
 @font-face{font-family:Barlow;src:url($BARLOW)}
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{color-scheme:dark;--red:#ff392d;--white:#fffaf0;--pad:5.4vw;--edge:clamp(18px,5.3vh,62px)}
 body{background:#071019;color:var(--white);margin:0;font:16px Barlow,Arial,sans-serif;overflow:hidden}
 button{cursor:pointer;display:flex;justify-content:center;align-items:center;gap:.7em;border:0;background:none;color:inherit;font:inherit;padding:0;transition:background .18s,transform .18s,color .18s}
@@ -70,7 +70,7 @@ kbd{background:#fff2;border:1px solid #fff5;padding:.17em .47em;border-radius:4p
 #tilt,#tiltNote,#steerMeter{display:none}
 #actions{display:flex;align-items:center;gap:12px}
 html{overscroll-behavior:none}
-#touch button{touch-action:none;-webkit-touch-callout:none;transition:none}
+#touch button{transition:none}
 #touch [data-code=ArrowUp]{background:#106a45ad}
 #touch [data-code=ArrowDown]{background:#941e1aca}
 #touch button.down{background:#fff;color:#101923}
