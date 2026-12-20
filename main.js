@@ -1,4 +1,5 @@
 import {startTiming,finishTiming,showBoard,boardOpen,boardLabel} from './standings.js'
+import {formatTime,formatSeconds as format,raceTimes} from './timing.js'
 import {bindDrivingInput} from './driving-input.js'
 import {makeTilt} from './tilt.js'
 import {create} from './circuit.js'
@@ -24,7 +25,7 @@ $('reset').innerHTML=icon('M5 4V10H11 M5 10A8 8 0 1 1 5 16')
 $('reset').onclick=()=>{if(state==='racing'){recover(p);world.reset();message('BACK ON TRACK')}}
 if(!document.fullscreenEnabled)$('expand').hidden=true
 const meter=$('steerMeter').firstElementChild
-let firstCrossing=0,lapOne=0
+let lapOne=0
 $('scores').onclick=()=>showBoard(wet)
 let autoGas=false
 function toggleAutoGas(){
@@ -40,8 +41,6 @@ function releaseInputs(){
  keys.clear()
  controlsHeld.clear()
 }
-const pad=x=>String(x).padStart(2,'0')
-const format=x=>!isFinite(x)||x<=0?'--:--.---':pad(Math.floor(x/60))+':'+pad(Math.floor(x%60))+'.'+String(Math.floor(x*1000)%1000).padStart(3,'0')
 let best=Infinity
 function conditions(){
  try{best=Number(localStorage['como-1-'+wet])||Infinity}catch{best=Infinity}
@@ -158,7 +157,7 @@ async function start(){
    for(let i of ['hud','camera','pause'])$(i).hidden=false
    $('reset').hidden=!mobile
    if(tilt.enabled)tilt.centre()
-   firstCrossing=lapOne=0;startTiming(wet)
+   lapOne=0;startTiming(wet)
    state='count';lastTime=performance.now();hud()
  }catch(e){
    console.error(e);state='error';panel('Grid unavailable','Open the game in Chrome or Edge with WebGL 2 and hardware acceleration enabled.',[['Back',menu]])
@@ -167,9 +166,10 @@ async function start(){
 $('start').onclick=start
 function finish(){
  state='result';releaseInputs()
- finishTiming(wet,race,firstCrossing,lapOne)
+ const times=raceTimes(race,lapOne,p.split)
+ finishTiming(wet,times)
  const result=['','1st','2nd','3rd','4th','5th','6th'][placing]
- panel(result+' place','<div class="row">Race time <span>'+format(race)+'</span></div><div class="row">Fastest lap <span>'+format(p.best)+'</span></div>',[['Race again',start],[boardLabel(),()=>showBoard(wet)],['Main menu',menu]])
+ panel(result+' place','<div class="row">Race time <span>'+formatTime(times.total)+'</span></div><div class="row">Fastest lap <span>'+formatTime(Math.min(...times.laps))+'</span></div>',[['Race again',start],[boardLabel(),()=>showBoard(wet)],['Main menu',menu]])
  $('panel').querySelectorAll('button')[1].id='postResult'
 }
 const held=(...codes)=>codes.some(x=>keys.has(x)||controlsHeld.held.has(x))?1:0
@@ -189,10 +189,9 @@ function tick(){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)contact(cars[i],cars[j])
  placing=cars.filter(c=>c.s>p.s).length+1
  if(p.s>=p.lap*length){
-  if(p.lap===0)firstCrossing=race
-  if(p.lap===1)lapOne=race-firstCrossing
   if(p.lap>0){
-   p.split=race-p.time;p.best=Math.min(p.best,p.split)
+   p.split=race-p.time
+   if(p.lap===1)lapOne=p.split
    if(p.split<best){
     best=p.split
     try{localStorage['como-1-'+wet]=best}catch{}

@@ -1,5 +1,24 @@
 import assert from 'node:assert/strict'
+import {formatSeconds,formatTime,raceTimes} from './timing.js'
 import {length,laps,at,grid,drive,step,recover,rivals,target,contact,clamp,wrap} from './physics.js'
+
+// Recorded finish, minute rollover, and a fastest lap that would absorb 1 ms
+// if computed by subtracting already rounded segments from the race total.
+assert.equal(formatSeconds(Infinity),'--:--.---')
+assert.equal(formatSeconds(59.9994),'00:59.999')
+assert.equal(formatSeconds(59.9996),'01:00.000')
+for(const [race,first,second,expected,best] of [
+ [139+113*step,69+97*step,65.8,'02:19.942','01:05.800'],
+ [138+3*step,69+step,65+step,'02:18.025','01:05.008'],
+ [119.9996,56.9996,59.0004,'02:00.000','00:57.000']
+]){
+ const {total,laps,grid}=raceTimes(race,first,second)
+ assert.equal(formatTime(total),expected)
+ assert.equal(formatSeconds(race),expected)
+ assert.equal(grid+laps[0]+laps[1],total)
+ assert.equal(formatTime(Math.min(...laps)),best)
+}
+console.log('Race and lap rounding passed')
 const coast={turn:0,gas:0,stop:0,hand:0}
 const braking=[]
 for(const wet of [0,.45,1]){

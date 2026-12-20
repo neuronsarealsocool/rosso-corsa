@@ -1,10 +1,10 @@
+import {formatTime as time} from './timing.js'
 const $=id=>document.getElementById(id)
 const dialog=$('standings'),form=$('publishTime'),status=$('boardStatus')
 const hosted=location.protocol==='https:'||location.protocol==='http:'
 const publicGame='https://rosso-corsa.neuronsarealsocool.chatgpt.site'
 const category=wet=>wet===1?'heavy':wet?'light':'dry'
 const tabs=[...dialog.querySelectorAll('[data-weather]')]
-const time=ms=>String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')
 let driver,weather,session,entry,revision=0,busy=false,timer
 function key(){
  if(!driver){
@@ -34,11 +34,9 @@ export function startTiming(wet){
  entry=null
  if(hosted)session=request(category(wet),{action:'start'}).catch(()=>null)
 }
-export function finishTiming(wet,race,firstCrossing,lapOne){
+export function finishTiming(wet,times){
  if(!hosted)return
- const ms=t=>Math.round(t*1000)
- const grid=ms(firstCrossing),first=ms(lapOne)
- entry={weather:category(wet),total:ms(race),grid,laps:[first,ms(race)-grid-first],ticket:session}
+ entry={weather:category(wet),...times,ticket:session}
 }
 export function boardLabel(){
  return entry?'Post time · Leaderboard':'Leaderboard'
