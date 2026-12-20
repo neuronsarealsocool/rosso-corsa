@@ -6,6 +6,14 @@ Race the red roadster against five computer drivers over two laps of a fictional
 
 ![Racing in heavy rain on the lakeside circuit](gameplay.jpg)
 
+## Shared leaderboard
+
+Open the [leaderboard](https://rosso-corsa.neuronsarealsocool.chatgpt.site/?standings=heavy) to compare two-lap race times in heavy rain, light rain or dry conditions. Each board shows the fastest 20 drivers and your own rank. The board refreshes every 15 seconds while open.
+
+Finish a race in the online game, select **Post time · Leaderboard**, enter a public nickname and submit. Sharing is optional. Only your fastest total in each weather category counts. Choose **Remove mine** on that board to withdraw it. The downloaded game links to the online standings. Offline races stay local.
+
+The game uses a random key stored in this browser to identify your results. Nicknames can repeat. Switching devices or clearing site data gives you a new identity and removes your access to earlier entries. The server checks a single-use start ticket, elapsed time and lap bounds. Splits come from the browser, so the leaderboard is intended for friendly competition.
+
 ## Controls
 
 | Control | Action |
@@ -35,7 +43,9 @@ The car is an original 3D approximation built from one photo. Unseen surfaces an
 
 ## Source and checks
 
-Run `npm ci` and `npm run build` to rebuild the HTML. Run `npm test` for braking-distance comparisons and automated two-lap drives. With Chrome installed, `node smoke.mjs` exercises the offline build and `node check-ui.mjs` tests menu and lap transitions with an in-memory checkpoint fixture. Run `node mobile.mjs` to exercise touch controls, simulated tilt and permission fallback. Browser tests write preview images locally.
+With Node 24, run `npm ci` and `npm run build` to rebuild the HTML. Run `npm test` for braking distances, automated two-lap drives and leaderboard checks against in-memory SQLite. With Chrome installed, `node smoke.mjs` exercises the offline build and `node check-ui.mjs` tests menu and lap transitions with an in-memory checkpoint fixture. Run `node mobile.mjs` to exercise touch controls, simulated tilt and permission fallback. Browser tests write preview images locally.
+
+The online build uses the Sites Vinext starter with a D1 binding named `DB`. In a fresh starter, omit the sample page and layout, copy `server/drizzle` to the starter's `drizzle` folder, and run `node server/web.cjs <starter-directory>` from this repository to assemble the game, API and schema. Apply the migration to a fresh local database, then build and serve the starter. Run `node leaderboard-test.mjs http://127.0.0.1:43271/` with your local port to test two independent Chrome sessions. The test uses fixture finishes and waits about two minutes for the real server clock.
 
 For the iPhone input regression tests, install Playwright's WebKit browser with `node node_modules/playwright-core/cli.js install webkit`, then run `node touch-test.mjs`. These checks exercise touch controls in WebKit and Chrome, including simulated pressure, interrupted releases and pausing with multiple buttons held. Confirm long-press behaviour on a physical iPhone when available.
 

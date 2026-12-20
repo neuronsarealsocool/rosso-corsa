@@ -80,7 +80,7 @@ export function bindDrivingInput(pad,playing){
  for(const name of ['pointerup','pointercancel','lostpointercapture']){
   window.addEventListener(name,endPointer,true)
  }
- const suppress=e=>e.preventDefault()
+ const suppress=e=>{if(!e.target.closest?.("input"))e.preventDefault()}
  for(const name of ['selectstart','dragstart','webkitmouseforcewillbegin']){
   document.addEventListener(name,suppress,true)
  }

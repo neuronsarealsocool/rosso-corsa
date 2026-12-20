@@ -145,6 +145,66 @@ html{overscroll-behavior:none}
 .touchDevice #stats{gap:1em}
 .touchDevice #alert{top:26%}
 }
+#foot .links{display:flex;align-items:center;gap:clamp(14px,2.4vw,46px)}
+#foot #scores svg{color:#ffd384}
+#standings{width:min(94vw,620px);height:min(90dvh,650px);max-width:none;max-height:96dvh;background:#0a131df7;color:var(--white);border:1px solid #fff3;border-top:3px solid var(--red);border-radius:6px;margin:auto;padding:0 24px;overflow:hidden;box-shadow:0 20px 80px #0008}
+#standings[open]{display:flex;flex-direction:column}
+#standings::backdrop{background:#02060ccc;backdrop-filter:blur(7px)}
+#standings header,#standings footer,#publishTime label,#publishTime div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#standings header{padding:24px 0 16px}
+#standings .venue{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.2em}
+#standings h2{font-size:clamp(37px,8vw,54px);margin:6px 0 0;line-height:1}
+#closeBoard{font:32px Arial;width:44px;height:44px;border-radius:50%;border:1px solid #fff4}
+#standings nav{display:flex;gap:6px;margin-bottom:12px}
+#standings nav button,#submitTime{border-radius:3px;font:18px Race;text-transform:uppercase;min-height:42px;flex:1;background:#ffffff12}
+#standings [aria-pressed=true],#submitTime{background:#e52b21!important}
+#publishTime{padding:0 0 14px}
+#publishTime label{margin-bottom:6px;font-size:14px}
+#yourTime{font:20px Race}
+#nickname{min-width:0;width:63%;padding:10px;background:#050a12;border:1px solid #ffffff54;border-radius:3px;font:16px Barlow;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#rankScroll{flex:1;overflow:auto;min-height:70px;overscroll-behavior:contain}
+#rankScroll,#rankScroll *{touch-action:pan-y}
+#standings table{width:100%;border-spacing:0;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+#standings th,#standings td{padding:12px 8px;border-bottom:1px solid #fff2}
+#standings th{position:sticky;top:0;background:#101d29;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:#bbc8d6}
+#standings :is(th,td):nth-child(-n+2){text-align:left}
+#standings td:nth-child(2){overflow-wrap:anywhere}
+#standings td:last-child{font:20px Race}
+#standings td:first-child{width:9%;font:22px Race}
+#standings tbody tr:first-child td:first-child{color:#ffd384}
+#standings tr.mine{background:#ff392d21}
+.mine small{margin-left:7px;font-size:11px;color:#ff997e}
+#emptyBoard{padding:30px 6px;text-align:center;color:#bac6d1}
+#emptyBoard b{display:block;font:27px Race;color:white;text-transform:uppercase;margin-bottom:5px}
+#standings footer{font-size:14px;border-top:1px solid #fff3;min-height:60px;padding:4px 0}
+#standings footer button{min-height:44px;white-space:nowrap}
+#boardStatus{flex:1;color:#c6d1de}
+#standings button:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){
+ #standings{padding:0 12px}
+ #standings :is(th,td):nth-child(3){display:none}
+ #foot button{letter-spacing:.045em;font-size:11px;gap:5px}
+ #foot .links{gap:14px}
+ #standings footer{font-size:13px;gap:9px}
+}
+@media(max-height:540px){
+ #standings{height:96dvh;overflow:auto;touch-action:pan-y}
+ #standings header{padding:4px 0}
+ #standings h2{font-size:29px;margin:0}
+ #standings .venue{display:none}
+ #standings nav{margin-bottom:4px}
+ #standings nav button{min-height:36px}
+ #standings footer{min-height:42px;padding:0}
+ #standings :is(th,td){padding:6px}
+ #publishTime{display:flex;align-items:center;gap:10px;padding:2px 0 6px}
+ #publishTime label{display:block;max-width:125px;margin:0}
+ #publishTime strong{display:block}
+ #publishTime div{flex:1}
+ #veil:has(#panel .row){overflow:auto}
+ #panel:has(#postResult){gap:4px}
+ #panel:has(#postResult) h2{font-size:30px;margin:0}
+ #panel:has(#postResult) .row{padding:3px}
+}
 </style></head><body>
 <canvas id="game" class="full"></canvas><div id="cover" class="full"><img src="$COVER" alt="" fetchpriority="high"></div><div class="vignette full"></div><canvas class="full" id="rain"></canvas>
 <div class="top"><button class="icon" id="reset" aria-label="Return to track" hidden></button><button class="icon" id="camera" aria-label="Switch camera" title="Camera (C)" hidden></button><button class="icon" id="audio" aria-label="Toggle sound" title="Sound (M)"></button><button class="icon" id="expand" aria-label="Fullscreen" title="Fullscreen (F)"></button><button class="icon" id="pause" aria-label="Pause" title="Pause (Esc)" hidden></button></div>
@@ -154,7 +214,7 @@ html{overscroll-behavior:none}
 <div id="course">Lago di Como</div>
 <div id="details" class="cap">2 laps<i></i>5 rivals<i></i><button id="weather" title="Change track conditions"></button></div>
 <div id="actions"><button class="cta" id="start">Start race</button><button class="soft" id="tilt" aria-pressed="false">Tilt off</button></div><div id="tiltNote" role="status"></div></div>
-<div id="foot"><button id="help" class="cap">Controls</button><div id="record"><div><span class="cap">Best lap</span><strong id="best">--:--.---</strong></div><canvas width="480" height="350" id="route"></canvas></div></div>
+<div id="foot"><div class="links"><button id="help" class="cap">Controls</button><button class="cap" id="scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zm0 2H2v2q0 5 6 5m10-7h4v2q0 5-6 5m-4 2v5m-4 2h8"/></svg>Leaderboard</button></div><div id="record"><div><span class="cap">Best lap</span><strong id="best">--:--.---</strong></div><canvas width="480" height="350" id="route"></canvas></div></div>
 </main>
 <section id="hud" class="full" hidden>
 <div id="stats"><div><span class="cap">Position</span><b><span id="place">6</span><em> / 6</em></b></div><div><span class="cap">Lap</span><b><span id="lap">1</span><em> / 2</em></b></div></div>
@@ -165,4 +225,17 @@ html{overscroll-behavior:none}
 <div id="steerMeter"><i></i></div><div id="touch"><div id="turnPad"><button data-code="ArrowLeft" aria-label="Steer left">LEFT</button><button data-code="ArrowRight" aria-label="Steer right">RIGHT</button></div><button id="centre">CENTRE</button><div><button data-code="ArrowDown">BRAKE</button><button data-code="ArrowUp">GAS</button></div></div>
 </section>
 <div id="veil" class="full" hidden><section class="panel" id="panel" role="dialog" aria-modal="true"></section></div>
+<dialog id="standings" aria-labelledby="boardHeading">
+<header><div><div class="venue"><i class="flag"></i> LAGO DI COMO</div><h2 id="boardHeading">Leaderboard</h2></div><button type="button" id="closeBoard" aria-label="Close leaderboard" autofocus>×</button></header>
+<nav aria-label="Track conditions"><button data-weather="heavy">Heavy rain</button><button data-weather="light">Light rain</button><button data-weather="dry">Dry</button></nav>
+<form id="publishTime" hidden>
+<label for="nickname">Public nickname <strong id="yourTime"></strong></label>
+<div><input id="nickname" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="16" required placeholder="Driver name"><button id="submitTime" type="submit">Post time</button></div>
+</form>
+<div id="rankScroll">
+<table aria-label="Fastest race times"><thead><tr><th>#</th><th>Driver</th><th>Best lap</th><th>Race time</th></tr></thead><tbody id="rankRows"></tbody></table>
+<div hidden id="emptyBoard"><b>First place is open</b>Finish a two-lap race and post your time.</div>
+</div>
+<footer><span id="boardStatus" role="status"></span><button id="removeTime" hidden>Remove mine</button><button id="reloadBoard">Refresh</button></footer>
+</dialog>
 <script>$BUNDLE</script></body></html>

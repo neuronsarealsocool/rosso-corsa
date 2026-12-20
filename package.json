@@ -1,9 +1,9 @@
 {
   "name": "rosso-corsa",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Offline 3D roadster racing on a rainy Lake Como circuit",
   "scripts": {
-    "test": "node verify.mjs",
+    "test": "node verify.mjs && node server/verify.mjs",
     "build": "node build.cjs"
   },
   "type": "module",

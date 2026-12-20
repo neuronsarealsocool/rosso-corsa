@@ -1,3 +1,4 @@
+import {startTiming,finishTiming,showBoard,boardOpen,boardLabel} from './standings.js'
 import {bindDrivingInput} from './driving-input.js'
 import {makeTilt} from './tilt.js'
 import {create} from './circuit.js'
@@ -23,6 +24,8 @@ $('reset').innerHTML=icon('M5 4V10H11 M5 10A8 8 0 1 1 5 16')
 $('reset').onclick=()=>{if(state==='racing'){recover(p);world.reset();message('BACK ON TRACK')}}
 if(!document.fullscreenEnabled)$('expand').hidden=true
 const meter=$('steerMeter').firstElementChild
+let firstCrossing=0,lapOne=0
+$('scores').onclick=()=>showBoard(wet)
 let autoGas=false
 function toggleAutoGas(){
  autoGas=!autoGas
@@ -155,6 +158,7 @@ async function start(){
    for(let i of ['hud','camera','pause'])$(i).hidden=false
    $('reset').hidden=!mobile
    if(tilt.enabled)tilt.centre()
+   firstCrossing=lapOne=0;startTiming(wet)
    state='count';lastTime=performance.now();hud()
  }catch(e){
    console.error(e);state='error';panel('Grid unavailable','Open the game in Chrome or Edge with WebGL 2 and hardware acceleration enabled.',[['Back',menu]])
@@ -163,8 +167,10 @@ async function start(){
 $('start').onclick=start
 function finish(){
  state='result';releaseInputs()
+ finishTiming(wet,race,firstCrossing,lapOne)
  const result=['','1st','2nd','3rd','4th','5th','6th'][placing]
- panel(result+' place','<div class="row">Race time <span>'+format(race)+'</span></div><div class="row">Fastest lap <span>'+format(p.best)+'</span></div>',[['Race again',start],['Main menu',menu]])
+ panel(result+' place','<div class="row">Race time <span>'+format(race)+'</span></div><div class="row">Fastest lap <span>'+format(p.best)+'</span></div>',[['Race again',start],[boardLabel(),()=>showBoard(wet)],['Main menu',menu]])
+ $('panel').querySelectorAll('button')[1].id='postResult'
 }
 const held=(...codes)=>codes.some(x=>keys.has(x)||controlsHeld.held.has(x))?1:0
 function tick(){
@@ -183,6 +189,8 @@ function tick(){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)contact(cars[i],cars[j])
  placing=cars.filter(c=>c.s>p.s).length+1
  if(p.s>=p.lap*length){
+  if(p.lap===0)firstCrossing=race
+  if(p.lap===1)lapOne=race-firstCrossing
   if(p.lap>0){
    p.split=race-p.time;p.best=Math.min(p.best,p.split)
    if(p.split<best){
@@ -206,6 +214,7 @@ function hud(){
  $('alert').textContent=race<until?notice:Math.abs(p.h)>1.6?(mobile?'WRONG WAY':'WRONG WAY   ·   R TO RESET'):p.u>target(p.s,wet)*1.025?'BRAKE   ·   '+Math.round(3.6*target(p.s,wet))+' KM/H':Math.abs(p.d)>5.58?'LOW GRIP':''
 }
 window.addEventListener('keydown',e=>{
+ if(boardOpen())return
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(e.code==='Enter'&&document.activeElement?.tagName==='BUTTON'&&document.activeElement.offsetParent)return
  if(/^(Arrow|Space|Enter)/.test(e.code))e.preventDefault()
