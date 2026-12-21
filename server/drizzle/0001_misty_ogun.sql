@@ -1,0 +1,1 @@
+ALTER TABLE `scores` ADD `offline` integer DEFAULT 0 NOT NULL;

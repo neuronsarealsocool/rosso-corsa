@@ -10,9 +10,15 @@ Race the red roadster against five computer drivers over two laps of a fictional
 
 Open the [leaderboard](https://rosso-corsa.neuronsarealsocool.chatgpt.site/?standings=heavy) to compare two-lap race times in heavy rain, light rain or dry conditions. Each board shows the fastest 20 drivers and your own rank. The board refreshes every 15 seconds while open.
 
-Finish a race in the online game, select **Post time · Leaderboard**, enter a public nickname and submit. Sharing is optional. Only your fastest total in each weather category counts. Choose **Remove mine** on that board to withdraw it. The downloaded game links to the online standings. Offline races stay local.
+Finish a race on the website or in the downloaded HTML, select **Post time · Leaderboard**, enter a public nickname and choose **Post time** or **Queue time**. Sharing is optional. Only your fastest total in each weather category counts. Choose **Remove mine** on that board to withdraw a posted time.
 
-The game uses a random key stored in this browser to identify your results. Nicknames can repeat. Switching devices or clearing site data gives you a new identity and removes your access to earlier entries. The server checks a single-use start ticket, elapsed time and lap bounds. Splits come from the browser, so the leaderboard is intended for friendly competition.
+### When you lose your connection
+
+The single HTML file includes all racing assets. It stores submissions you choose to share in the browser, alongside your nickname and a random driver key. A pending count appears by **Leaderboard**. Open a marked weather tab to review the best queued time or **Discard** that category's pending submissions. Previously loaded standings are available offline.
+
+Uploads resume when the game reconnects or you reopen it online. The game retries pending uploads every 15 seconds while running. A time stays queued until the server confirms it, even if your existing best was faster. Keep the same file path and browser. Local files and the website can have separate storage and driver identities. Clearing storage, private browsing or moving the file may lose pending times. If storage is blocked, keep the game open until it syncs.
+
+The leaderboard is for friendly competition. Online races use a single-use start ticket and a server clock. Delayed submissions without server timing are marked **OFFLINE** and checked against device elapsed time and lap bounds. The server cannot independently verify when an offline race began. Nicknames can repeat.
 
 ## Controls
 
@@ -45,8 +51,10 @@ The car is an original 3D approximation built from one photo. Unseen surfaces an
 
 With Node 24, run `npm ci` and `npm run build` to rebuild the HTML. Run `npm test` for braking distances, automated two-lap drives and leaderboard checks against in-memory SQLite. With Chrome installed, `node smoke.mjs` exercises the offline build and `node check-ui.mjs` tests menu and lap transitions with an in-memory checkpoint fixture. Run `node mobile.mjs` to exercise touch controls, simulated tilt and permission fallback. Browser tests write preview images locally.
 
-The online build uses the Sites Vinext starter with a D1 binding named `DB`. In a fresh starter, omit the sample page and layout, copy `server/drizzle` to the starter's `drizzle` folder, and run `node server/web.cjs <starter-directory>` from this repository to assemble the game, API and schema. Apply the migration to a fresh local database, then build and serve the starter. Run `node leaderboard-test.mjs http://127.0.0.1:43271/` with your local port to test two independent Chrome sessions. The test uses fixture finishes and waits about two minutes for the real server clock.
+The online build uses the Sites Vinext starter with a D1 binding named `DB`. In a fresh starter, omit the sample page and layout, copy `server/drizzle` to the starter's `drizzle` folder, and run `node server/web.cjs <starter-directory>` from this repository to assemble the game, API and schema. Apply the migrations in order to a fresh local database, then build and serve the starter. Run `node leaderboard-test.mjs http://127.0.0.1:43271/` with your local port to test two independent Chrome sessions. The test uses fixture finishes and waits about two minutes for the real server clock.
 
 For the iPhone input regression tests, install Playwright's WebKit browser with `node node_modules/playwright-core/cli.js install webkit`, then run `node touch-test.mjs`. These checks exercise touch controls in WebKit and Chrome, including simulated pressure, interrupted releases and pausing with multiple buttons held. Confirm long-press behaviour on a physical iPhone when available.
+
+With the local Worker running at `http://127.0.0.1:43271`, run `node offline-test.mjs` after building the HTML and installing WebKit. This exercises the file in Chrome and WebKit against local standings, including offline submission, reopening, in-place reconnect, cached results, discard and a dropped acknowledgement. Keep the local database isolated from other tests during these checks.
 
 The original reference photo stays local and is unnecessary for the build. See artwork.txt for the two built-in ImageGen prompts. Three.js and Barlow font licenses are embedded in the HTML.

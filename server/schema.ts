@@ -6,6 +6,7 @@ export const scores=sqliteTable('scores',{
  name:text('name').notNull(),
  total:integer('total').notNull(),
  lap:integer('lap').notNull(),
+ offline:integer('offline').notNull().default(0),
  posted:integer('posted').notNull()
 },t=>[primaryKey({columns:[t.player,t.weather]}),index('results').on(t.weather,t.total,t.posted)])
 

@@ -147,6 +147,10 @@ html{overscroll-behavior:none}
 }
 #foot .links{display:flex;align-items:center;gap:clamp(14px,2.4vw,46px)}
 #foot #scores svg{color:#ffd384}
+#scores{position:relative}
+#syncBadge{position:absolute;right:0;bottom:94%;white-space:nowrap;color:#ffcf75;font:12px Barlow;letter-spacing:.06em}
+#queue{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#ffd384;border-block:1px solid #ffc96542;background:#ffb32910;padding:0 8px;font-size:14px}
+#cancelQueue{min-height:42px;color:var(--white)}
 #standings{width:min(94vw,620px);height:min(90dvh,650px);max-width:none;max-height:96dvh;background:#0a131df7;color:var(--white);border:1px solid #fff3;border-top:3px solid var(--red);border-radius:6px;margin:auto;padding:0 24px;overflow:hidden;box-shadow:0 20px 80px #0008}
 #standings[open]{display:flex;flex-direction:column}
 #standings::backdrop{background:#02060ccc;backdrop-filter:blur(7px)}
@@ -158,6 +162,7 @@ html{overscroll-behavior:none}
 #standings nav{display:flex;gap:6px;margin-bottom:12px}
 #standings nav button,#submitTime{border-radius:3px;font:18px Race;text-transform:uppercase;min-height:42px;flex:1;background:#ffffff12}
 #standings [aria-pressed=true],#submitTime{background:#e52b21!important}
+#standings nav button.pending{box-shadow:inset 0 -3px #ffd384}
 #publishTime{padding:0 0 14px}
 #publishTime label{margin-bottom:6px;font-size:14px}
 #yourTime{font:20px Race}
@@ -173,7 +178,8 @@ html{overscroll-behavior:none}
 #standings td:first-child{width:9%;font:22px Race}
 #standings tbody tr:first-child td:first-child{color:#ffd384}
 #standings tr.mine{background:#ff392d21}
-.mine small{margin-left:7px;font-size:11px;color:#ff997e}
+#rankRows small{display:inline-block;margin-left:7px;font-size:11px;color:#ffd384}
+#rankRows .mine small:first-child{color:#ff997e}
 #emptyBoard{padding:30px 6px;text-align:center;color:#bac6d1}
 #emptyBoard b{display:block;font:27px Race;color:white;text-transform:uppercase;margin-bottom:5px}
 #standings footer{font-size:14px;border-top:1px solid #fff3;min-height:60px;padding:4px 0}
@@ -214,7 +220,7 @@ html{overscroll-behavior:none}
 <div id="course">Lago di Como</div>
 <div id="details" class="cap">2 laps<i></i>5 rivals<i></i><button id="weather" title="Change track conditions"></button></div>
 <div id="actions"><button class="cta" id="start">Start race</button><button class="soft" id="tilt" aria-pressed="false">Tilt off</button></div><div id="tiltNote" role="status"></div></div>
-<div id="foot"><div class="links"><button id="help" class="cap">Controls</button><button class="cap" id="scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zm0 2H2v2q0 5 6 5m10-7h4v2q0 5-6 5m-4 2v5m-4 2h8"/></svg>Leaderboard</button></div><div id="record"><div><span class="cap">Best lap</span><strong id="best">--:--.---</strong></div><canvas width="480" height="350" id="route"></canvas></div></div>
+<div id="foot"><div class="links"><button id="help" class="cap">Controls</button><button class="cap" id="scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zm0 2H2v2q0 5 6 5m10-7h4v2q0 5-6 5m-4 2v5m-4 2h8"/></svg>Leaderboard<small hidden id="syncBadge"></small></button></div><div id="record"><div><span class="cap">Best lap</span><strong id="best">--:--.---</strong></div><canvas width="480" height="350" id="route"></canvas></div></div>
 </main>
 <section id="hud" class="full" hidden>
 <div id="stats"><div><span class="cap">Position</span><b><span id="place">6</span><em> / 6</em></b></div><div><span class="cap">Lap</span><b><span id="lap">1</span><em> / 2</em></b></div></div>
@@ -232,6 +238,7 @@ html{overscroll-behavior:none}
 <label for="nickname">Public nickname <strong id="yourTime"></strong></label>
 <div><input id="nickname" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="16" required placeholder="Driver name"><button id="submitTime" type="submit">Post time</button></div>
 </form>
+<div id="queue" hidden><span id="queueText" role="status"></span><button id="cancelQueue">Discard</button></div>
 <div id="rankScroll">
 <table aria-label="Fastest race times"><thead><tr><th>#</th><th>Driver</th><th>Best lap</th><th>Race time</th></tr></thead><tbody id="rankRows"></tbody></table>
 <div hidden id="emptyBoard"><b>First place is open</b>Finish a two-lap race and post your time.</div>

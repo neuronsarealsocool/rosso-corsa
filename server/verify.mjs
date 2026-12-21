@@ -5,6 +5,7 @@ import {transformSync} from 'esbuild'
 import assert from 'node:assert/strict'
 const sqlite=new DatabaseSync(':memory:')
 sqlite.exec(readFileSync('server/drizzle/0000_easy_marauders.sql','utf8'))
+sqlite.exec(readFileSync('server/drizzle/0001_misty_ogun.sql','utf8'))
 const DB={
  prepare(sql){
   const stmt=sqlite.prepare(sql)
@@ -63,4 +64,19 @@ assert.equal(rows.at(-1).place,23)
 assert.equal(rows.at(-1).mine,1)
 assert.equal((await call(b,'dry',{action:'remove'})).rows.length,20)
 assert((await call(a,'dry')).rows.some(r=>r.mine))
+const preflight=await api.exports.OPTIONS(new Request('https://example.test/api/standings?weather=dry',{method:'OPTIONS',headers:{Origin:'null'}}))
+assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),'null')
+assert.match(preflight.headers.get('Access-Control-Allow-Headers'),/X-Rosso-Driver/i)
+const offline={action:'sync',name:'Roadster',grid:5000,laps:[57000,55000],elapsed:120000}
+await call(a,'light',{...offline,elapsed:8000},400)
+await call(a,'light',{...offline,laps:[10,55000]},400)
+await call(a,'light',{...offline,name:'!'},400)
+assert.equal((await call(a,'light',offline)).rows[0].offline,1)
+assert.equal((await call(a,'light',offline)).rows.length,1)
+assert.equal((await call(a,'light',{...offline,grid:6000})).rows[0].total,117000)
+const ticket=(await call(a,'light',{action:'start'})).ticket
+now+=150000
+assert.equal((await call(a,'light',post(ticket,'Lia',53500))).rows[0].offline,0)
+assert.equal((await call(a,'light',offline)).rows[0].total,115500)
+console.log('Offline origin, validation, retries and online improvements passed.')
 console.log('Passed validation, replay rejection, personal bests, independent weather, ranking, top 20 plus personal rank and removal.')
